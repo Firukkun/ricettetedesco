@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Zuordnungsübung 1 - Küchenverben</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    text-align: center;
+    margin: 0;
+}
+
+h1 {
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    margin: 0;
+}
+
+.container {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px;
+    gap: 20px;
+}
+
+.images, .words {
+    width: 45%;
+    background: white;
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.item {
+    margin: 8px;
+    padding: 6px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fafafa;
+    cursor: grab;
+}
+
+.item img {
+    width: 70px;
+    border-radius: 6px;
+}
+
+.dropzone {
+    border: 2px dashed #bbb;
+    border-radius: 10px;
+    margin: 8px;
+    padding: 8px;
+    background: #fff;
+}
+
+.label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.droparea {
+    min-height: 55px;
+}
+
+.correct { background: #d4f7d4; }
+.wrong { background: #ffd6d6; }
+
+.buttons {
+    margin: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.check { background: #27ae60; color: white; }
+.reset { background: #e67e22; color: white; }
+</style>
+</head>
+
+<body>
+
+<h1>Zuordnungsübung 1</h1>
+
+<div id="game"></div>
+
+<div class="buttons">
+<button class="check" onclick="check()">Überprüfen</button>
+<button class="reset" onclick="resetGame()">Zurücksetzen</button>
+</div>
+
+<p id="result"></p>
+
+<script>
+
+let originalData = [
+["abgießen","https://i.ibb.co/LXMs38FL/abgiessen.jpg"],
+["anbraten","https://i.ibb.co/W40FcH26/anbraten.png"],
+["aufschlagen","https://i.ibb.co/fGN14JkS/aufschlagen.png"],
+["ausrollen","https://i.ibb.co/hFpDqvnD/ausrollen.png"],
+["ausschalten","https://i.ibb.co/mV1QS4KH/ausschalten.png"],
+["einwickeln","https://i.ibb.co/XrhrTqVP/einwickeln.jpg"],
+["entfernen","https://i.ibb.co/sdhfz1xp/entfernen.png"],
+["erhitzen","https://i.ibb.co/C3GkP8gH/erhitzen.png"],
+["falten","https://i.ibb.co/jZWWFM3n/falten.png"],
+["garnieren","https://i.ibb.co/WTqZ5CZ/garnieren.jpg"],
+["gießen","https://i.ibb.co/tPT8wDrt/gie-en.png"],
+["hacken","https://i.ibb.co/YTjcW8QT/hacken.jpg"]
+];
+
+let data = [];
+
+function shuffle() {
+data = originalData.sort(() => Math.random() - 0.5);
+}
+
+function render() {
+
+shuffle();
+
+let words = [...data].sort(() => Math.random() - 0.5);
+let images = [...data].sort(() => Math.random() - 0.5);
+
+let html = `<div class="container">`;
+
+/* IMMAGINI */
+html += `<div class="images">`;
+
+images.forEach(([w,img]) => {
+html += `
+<div class="item" draggable="true" data-match="${w}">
+<img src="${img}">
+</div>`;
+});
+
+html += `</div>`;
+
+/* PAROLE */
+html += `<div class="words">`;
+
+words.forEach(([w]) => {
+html += `
+<div class="dropzone" data-match="${w}">
+<span class="label">${w}</span>
+<div class="droparea"></div>
+</div>`;
+});
+
+html += `</div></div>`;
+
+document.getElementById("game").innerHTML = html;
+
+/* DRAG */
+document.querySelectorAll('.item').forEach(el => {
+el.addEventListener('dragstart', () => dragged = el);
+});
+
+document.querySelectorAll('.droparea').forEach(area => {
+area.addEventListener('dragover', e => e.preventDefault());
+area.addEventListener('drop', () => {
+area.innerHTML = "";
+area.appendChild(dragged);
+});
+});
+
+}
+
+let dragged = null;
+
+function check() {
+
+let correct = 0;
+
+document.querySelectorAll('.dropzone').forEach(zone => {
+let item = zone.querySelector('.item');
+
+if(item && item.dataset.match === zone.dataset.match){
+zone.classList.add("correct");
+correct++;
+} else {
+zone.classList.add("wrong");
+}
+});
+
+document.getElementById("result").innerText =
+correct + " / " + data.length;
+
+}
+
+function resetGame() {
+render();
+document.getElementById("result").innerText = "";
+}
+
+render();
+
+</script>
+
+</body>
+</html>
